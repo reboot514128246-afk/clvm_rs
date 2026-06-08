@@ -54,6 +54,7 @@ const DIVMOD_COST_PER_BYTE: Cost = 6;
 
 const DIV_BASE_COST: Cost = 988;
 const DIV_COST_PER_BYTE: Cost = 4;
+const DIV_SQUARE_COST_PER_BYTE_DIVIDER: Cost = 128;
 
 const SHA256_BASE_COST: Cost = 87;
 const SHA256_COST_PER_ARG: Cost = 134;
@@ -668,7 +669,8 @@ pub fn op_div(a: &mut Allocator, input: NodePtr, max_cost: Cost, flags: ClvmFlag
     if flags.contains(ClvmFlags::LIMITS) && (a0_len > 256 || a1_len > 1024) {
         return Err(EvalErr::InvalidOpArg(input, "div".to_string()));
     }
-    let cost = DIV_BASE_COST + ((a0_len + a1_len) as Cost) * DIV_COST_PER_BYTE;
+    let mut cost = DIV_BASE_COST + ((a0_len + a1_len) as Cost) * DIV_COST_PER_BYTE;
+    cost += (a0_len as Cost * a1_len as Cost) / DIV_SQUARE_COST_PER_BYTE_DIVIDER;
     check_cost(cost, max_cost)?;
     if a1.sign() == Sign::NoSign {
         return Err(EvalErr::DivisionByZero(input));
@@ -693,7 +695,8 @@ fn op_div_malachite(
     if flags.contains(ClvmFlags::LIMITS) && (a0_len > 256 || a1_len > 1024) {
         return Err(EvalErr::InvalidOpArg(input, "div".to_string()));
     }
-    let cost = DIV_BASE_COST + ((a0_len + a1_len) as Cost) * DIV_COST_PER_BYTE;
+    let mut cost = DIV_BASE_COST + ((a0_len + a1_len) as Cost) * DIV_COST_PER_BYTE;
+    cost += (a0_len as Cost * a1_len as Cost) / DIV_SQUARE_COST_PER_BYTE_DIVIDER;
     check_cost(cost, max_cost)?;
     if a1.sign() == malachite_bigint::Sign::NoSign {
         return Err(EvalErr::DivisionByZero(input));
@@ -716,7 +719,8 @@ pub fn op_divmod(a: &mut Allocator, input: NodePtr, max_cost: Cost, flags: ClvmF
     if flags.contains(ClvmFlags::LIMITS) && (a0_len > 256 || a1_len > 1024) {
         return Err(EvalErr::InvalidOpArg(input, "divmod".to_string()));
     }
-    let cost = DIVMOD_BASE_COST + ((a0_len + a1_len) as Cost) * DIVMOD_COST_PER_BYTE;
+    let mut cost = DIVMOD_BASE_COST + ((a0_len + a1_len) as Cost) * DIVMOD_COST_PER_BYTE;
+    cost += (a0_len as Cost * a1_len as Cost) / DIV_SQUARE_COST_PER_BYTE_DIVIDER;
     check_cost(cost, max_cost)?;
     if a1.sign() == Sign::NoSign {
         return Err(EvalErr::DivisionByZero(input));
@@ -745,7 +749,8 @@ fn op_divmod_malachite(
     if flags.contains(ClvmFlags::LIMITS) && (a0_len > 256 || a1_len > 1024) {
         return Err(EvalErr::InvalidOpArg(input, "divmod".to_string()));
     }
-    let cost = DIVMOD_BASE_COST + ((a0_len + a1_len) as Cost) * DIVMOD_COST_PER_BYTE;
+    let mut cost = DIVMOD_BASE_COST + ((a0_len + a1_len) as Cost) * DIVMOD_COST_PER_BYTE;
+    cost += (a0_len as Cost * a1_len as Cost) / DIV_SQUARE_COST_PER_BYTE_DIVIDER;
     check_cost(cost, max_cost)?;
     if a1.sign() == malachite_bigint::Sign::NoSign {
         return Err(EvalErr::DivisionByZero(input));
@@ -772,7 +777,8 @@ pub fn op_mod(a: &mut Allocator, input: NodePtr, max_cost: Cost, flags: ClvmFlag
     if flags.contains(ClvmFlags::LIMITS) && (a0_len > 256 || a1_len > 1024) {
         return Err(EvalErr::InvalidOpArg(input, "mod".to_string()));
     }
-    let cost = DIV_BASE_COST + ((a0_len + a1_len) as Cost) * DIV_COST_PER_BYTE;
+    let mut cost = DIV_BASE_COST + ((a0_len + a1_len) as Cost) * DIV_COST_PER_BYTE;
+    cost += (a0_len as Cost * a1_len as Cost) / DIV_SQUARE_COST_PER_BYTE_DIVIDER;
     check_cost(cost, max_cost)?;
     if a1.sign() == Sign::NoSign {
         return Err(EvalErr::DivisionByZero(input));
@@ -797,7 +803,8 @@ fn op_mod_malachite(
     if flags.contains(ClvmFlags::LIMITS) && (a0_len > 256 || a1_len > 1024) {
         return Err(EvalErr::InvalidOpArg(input, "mod".to_string()));
     }
-    let cost = DIV_BASE_COST + ((a0_len + a1_len) as Cost) * DIV_COST_PER_BYTE;
+    let mut cost = DIV_BASE_COST + ((a0_len + a1_len) as Cost) * DIV_COST_PER_BYTE;
+    cost += (a0_len as Cost * a1_len as Cost) / DIV_SQUARE_COST_PER_BYTE_DIVIDER;
     check_cost(cost, max_cost)?;
     if a1.sign() == malachite_bigint::Sign::NoSign {
         return Err(EvalErr::DivisionByZero(input));
